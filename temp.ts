@@ -1,0 +1,1 @@
+console.log("abc: ", process.env.AUTH_TOKEN)
