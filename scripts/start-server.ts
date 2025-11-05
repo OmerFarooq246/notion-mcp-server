@@ -5,6 +5,8 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js'
 import { randomUUID, randomBytes } from 'node:crypto'
 import express from 'express'
+import dotenv from 'dotenv';
+dotenv.config();
 
 import { initProxy, ValidationError } from '../src/init-server'
 
@@ -76,13 +78,14 @@ Examples:
     const app = express()
     app.use(express.json())
 
-    console.log("BOOM process.env.AUTH_TOKEN: ", process.env.AUTH_TOKEN)
-
     // Generate or use provided auth token (from CLI arg or env var)
     const authToken = options.authToken || process.env.AUTH_TOKEN || randomBytes(32).toString('hex')
     if (!options.authToken && !process.env.AUTH_TOKEN) {
       console.log(`Generated auth token: ${authToken}`)
       console.log(`Use this token in the Authorization header: Bearer ${authToken}`)
+    }
+    if (process.env.AUTH_TOKEN){
+      console.log("AUTH_TOKEN loaded from env")
     }
 
     // Authorization middleware
@@ -139,6 +142,10 @@ Examples:
         // Check for existing session ID
         const sessionId = req.headers['mcp-session-id'] as string | undefined
         let transport: StreamableHTTPServerTransport
+
+        // console.log('Incoming body:', req.body)
+        // console.log('isInitializeRequest:', isInitializeRequest(req.body))
+
 
         if (sessionId && transports[sessionId]) {
           // Reuse existing transport
